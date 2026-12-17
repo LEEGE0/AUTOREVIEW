@@ -52,7 +52,7 @@ for o in out:
         text('실제 %gx%g'%(L,W),x,ty,TH,lay); ty-=TH+18
     if pl is not None: text(o['why'],x,ty,TH*0.8,'실제치수')
     x+=cw+GAP; rowh=max(rowh,ch)
-doc.saveas('/tmp/full/res/sheet.dxf')
+doc.saveas('/tmp/full/res2/sheet.dxf')
 pickle.dump(items,open('/tmp/full/res/items.pkl','wb'))
 # PNG
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
@@ -69,4 +69,4 @@ for i in items:
         _,x,y,w,h,c,d=i; ax.add_patch(plt.Rectangle((x,y),w,h,fill=False,ec=C[c],lw=1.0 if not d else 0.8,ls='--' if d else '-'))
     else:
         _,s,x,y,h,c=i; ax.text(x,y,s,color=C[c],fontsize=h*ppu*0.95,va='baseline',ha='left')
-fig.savefig('/tmp/full/res/sheet.png',dpi=130,facecolor=fig.get_facecolor()); print(x1-x0,yt-yb)
+fig.savefig('/tmp/full/res2/sheet.png',dpi=130,facecolor=fig.get_facecolor()); print(x1-x0,yt-yb)
