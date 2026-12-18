@@ -10,6 +10,9 @@ def work(n):
     Cs=[p for p in P if p[0]=='C']; C=np.array([p[1:4] for p in Cs],float).reshape(-1,3); S=[names.get(p[4],'-') if p[4] else '-' for p in Cs]
     m=np.zeros(len(C),bool)
     for f in Rf: m|=(C[:,0]>=f[0])&(C[:,0]<=f[2])&(C[:,1]>=f[1])&(C[:,1]<=f[3])
+    for p_ in D[n]['parts']:
+        b=p_.get('bb')
+        if b: m&=~((C[:,0]>=b[0]-5)&(C[:,0]<=b[2]+5)&(C[:,1]>=b[1]-5)&(C[:,1]<=b[3]+5))
     idx=np.where(m)[0]; A=C[idx].copy(); A[:,2]*=2; out=[]
     for o in bydoc[n]:
         p=D[n]['parts'][o['pi']]; bb=p['bb']; mm=(C[:,0]>=bb[0]-1)&(C[:,0]<=bb[2]+1)&(C[:,1]>=bb[1]-1)&(C[:,1]<=bb[3]+1); Pc=C[mm].copy(); Pc[:,2]*=2

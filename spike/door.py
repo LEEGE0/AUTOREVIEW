@@ -9,7 +9,13 @@ def refcircles(n):
     for f in F:
         views=[(t[0],t[1],t[2]) for t in T if f[0]<=t[0]<=f[2] and f[1]<=t[1]<=f[3] and 'VIEW' in t[2].upper()]
         k=src.cls([v[2] for v in views]); fr.append((f,k,views))
+    pm=np.zeros(len(C),bool)
+    for p in D[n]['parts']:
+        b=p.get('bb')
+        if b: pm|=(C[:,0]>=b[0]-5)&(C[:,0]<=b[2]+5)&(C[:,1]>=b[1]-5)&(C[:,1]<=b[3]+5)
+    PM[id(C)]=pm
     return C,fr
+PM={}
 def match(Pc,A,tol=1.0):
     """Pc: part circles (x,y,d); A: frame circles (x,y,d). returns best (count, R index, t)"""
     best=(0,0,None)
@@ -34,7 +40,7 @@ def work(n,other=None):
         if not Fs: return np.zeros((0,3))
         m=np.zeros(len(C2),bool)
         for f in Fs: m|=(C2[:,0]>=f[0])&(C2[:,0]<=f[2])&(C2[:,1]>=f[1])&(C2[:,1]<=f[3])
-        A=C2[m].copy(); A[:,2]*=2; return A
+        m&=~PM[id(C2)]; A=C2[m].copy(); A[:,2]*=2; return A
     AR=inside(Rf); AD=inside(Df); out=[]
     for pi,p in enumerate(D[n]['parts']):
         if not p.get('bb') or p['L']<500 or p['W']<250: continue

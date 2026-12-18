@@ -11,7 +11,7 @@ def work(n):
     Rf=[(f,v) for f,k,v in fr if k=='R']
     m=np.zeros(len(C),bool)
     for f,_ in Rf: m|=(C[:,0]>=f[0])&(C[:,0]<=f[2])&(C[:,1]>=f[1])&(C[:,1]<=f[3])
-    A=C[m].copy(); A[:,2]*=2
+    m&=~door.PM[id(C)]; A=C[m].copy(); A[:,2]*=2
     for o in bydoc[n]:
         p=D[n]['parts'][o['pi']]; bb=p['bb']; mm=(C[:,0]>=bb[0]-1)&(C[:,0]<=bb[2]+1)&(C[:,1]>=bb[1]-1)&(C[:,1]<=bb[3]+1); Pc=C[mm].copy(); Pc[:,2]*=2
         Pc=Pc[~np.isin(np.round(Pc[:,2],1),(0.5,1.5,2.0))]
