@@ -12,8 +12,10 @@ def post(rs):
             sig=(fam(r['pn']),r['st'],marksonly(r) if r['st']=='타공' else None,len(r.get('only_this',[]))+len(r.get('only_past',[])) if r['st']=='타공' else None)
             g[sig].append(r)
     for sig,v in g.items():
-        if len({x['pn'] for x in v})>=3:
+        if sig[1]!='치수' and len({x['pn'] for x in v})>=3:
             for x in v: x['grp']='일괄변경'
+    for r in rs:   # user verdict 2026-12-21: a size not seen before is a different job-specific part, not an error
+        if r['st']=='치수': r['grp']='제외(크기 다름)'
     for r in rs:   # user verdict 2026-12-21: KI-12E without bend marks is the new normal
         if r['lv']>=1 and r['pn'].startswith('KI-12E') and r['st']=='타공' and marksonly(r): r['grp']='정상(사용자 판정)'
     return rs
