@@ -47,7 +47,7 @@ def check(g,others):
         return dict(R,st='외형' if lv else '정상',lv=lv,why='타공은 같고 외형선이 %d%%만 일치 (과거 같은 크기 %d개, 형상 %d종)'%(round(100*lf),len(ss),len(pats)))
     if countonly(ot,op,g): return dict(R,st='정상',lv=0,why='타공 수만 다름(4·6·8타 허용): %+d개'%(len(ot)-len(op)))
     marks=sum(round(float(d),1) in (1.5,2.0) for d in list(ot[:,2])+list(op[:,2])); lv=2 if (len(ss)>=5 and top>=0.8) else 1
-    return dict(R,st='타공',lv=lv,why='과거 같은 크기 %d개(형상 %d종) 어느 것과도 다름. 가장 가까운 것과 비교해 이 도면에만 있는 원 %d개, 없는 원 %d개%s'%(len(ss),len(pats),len(ot),len(op),' (절곡 마킹 %d개 포함)'%marks if marks else ''))
+    return dict(R,st='타공',lv=lv,why='과거 같은 크기 %d개(형상 %d종) 어느 것과도 다름. 가장 가까운 것과 비교해 다른 원 %d개%s'%(len(ss),len(pats),len(ot)+len(op),' (절곡 마킹 %d개 포함)'%marks if marks else ''))
 OCC=None
 def load():
     global OCC

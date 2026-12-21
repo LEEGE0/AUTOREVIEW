@@ -22,7 +22,7 @@ def sheet(n,tag,fig_no):
         if g['L']: ax.add_collection(LineCollection([[(X+a,Y+b),(X+c_,Y+d)] for a,b,c_,d in g['L']],colors='#7f8894',linewidths=0.6))
         for a,b,d in g['C']: ax.add_patch(plt.Circle((X+a,Y+b),max(d/2,4),fill=False,color='#c8d0d8',lw=0.7))
         for a,b,d in r.get('only_this',[]): ax.add_patch(plt.Circle((X+a,Y+b),max(d/2,4)+14,fill=False,color='#ff5050',lw=1.8))
-        for a,b,d in r.get('only_past',[]): ax.add_patch(plt.Circle((X+a,Y+b),max(d/2,4)+14,fill=False,color='#40a0ff',lw=1.8,ls='--'))
+        for a,b,d in r.get('only_past',[]): ax.add_patch(plt.Circle((X+a,Y+b),max(d/2,4)+14,fill=False,color='#ff5050',lw=1.8))
         ax.text(X,Y+g['h']+60,'%d-%d'%(fig_no,j),color='white',fontsize=18,va='bottom')
         ax.text(X,Y-100,'[%s·%s] %s  %gx%g'%(r['st'],'강' if r['lv']==2 else '약',r['pn'],round(g['w'],1),round(g['h'],1)),color=col,fontsize=11,va='top')
         why=r['why']; 
@@ -30,7 +30,7 @@ def sheet(n,tag,fig_no):
         rows.append(('%d-%d'%(fig_no,j),name,r['pn'],round(g['w'],1),round(g['h'],1),r['st'],'강' if r['lv']==2 else '약',r['why']))
     ax.set_xlim(-100,W+100); ax.set_ylim(ymin,1500)
     head='그림 %d  검도: %s   품번 부품 %d개 중 정상 %d, 클로버 제외 정상 %d, 근거 부족 %d, 표시 %d (강 %d, 약 %d)'%(fig_no,name,len(rs),c['정상'],c['클로버제외 정상'],c['근거부족'],len(fl),sum(r['lv']==2 for r in fl),sum(r['lv']==1 for r in fl))
-    ax.text(0,1350,head,color='white',fontsize=13); ax.text(0,1130,'빨간 원 = 이 도면에만 있는 타공/마킹,  파란 점선 원 = 과거 도면에는 있는데 이 도면에 없는 것   |   체결 타공 불일치 %d건, 기기 취부 간격 불일치 %d건'%(len(mates),len(devs)),color='#c8d0d8',fontsize=11)
+    ax.text(0,1350,head,color='white',fontsize=13); ax.text(0,1130,'빨간 원 = 과거 도면과 다른 타공/마킹   |   체결 타공 불일치 %d건, 기기 취부 간격 불일치 %d건'%(len(mates),len(devs)),color='#c8d0d8',fontsize=11)
     fig.savefig(OUT+'검도_%s.png'%tag,dpi=100,bbox_inches='tight',facecolor=fig.get_facecolor()); plt.close(fig)
     for m in mates: rows.append(('',name,'%s + %s'%(m[1],m[2]),'','','체결타공','','두 부품이 늘 공유하던 타공 간격이 이 도면에서 맞지 않음'))
     for d in devs: rows.append(('',name,d[1],d[3],'','기기취부','','부품의 기기 취부 타공 간격이 조립도 기기 배치와 맞지 않음: %s'%d[4]))
