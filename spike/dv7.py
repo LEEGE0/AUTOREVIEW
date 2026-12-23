@@ -20,8 +20,8 @@ def draw_view(ax,L,C,box,bbs):
     for l in L[m]: ax.plot([l[0],l[2]],[l[1],l[3]],color='#c9d1d9',lw=0.6,zorder=1)
     mc=(C[:,0]>=x0)&(C[:,0]<=x1)&(C[:,1]>=y0)&(C[:,1]<=y1)
     for c in C[mc]: ax.add_patch(plt.Circle((c[0],c[1]),c[2],fill=False,color='#c9d1d9',lw=0.6,zorder=1))
-def draw_door(ax,x,L,C,A,num=None,only_bad=False):
-    a,b,c,r,box=door_geom(x,L,C,A); G=tf(x,x['xy']); k=0; labs=[]
+def draw_door(ax,x,L,C,A,num=None,only_bad=False,k0=0):
+    a,b,c,r,box=door_geom(x,L,C,A); G=tf(x,x['xy']); k=k0; labs=[]
     for o in x['ob']:
         Q=G[o['idx']]; col=COL[o['v']]; bad=o['v'] in BAD
         if only_bad and not bad: col='#3fb950' if o['v']=='일치' else ('#d29922' if o['v']=='기호로 그려짐' else '#6e7681')
