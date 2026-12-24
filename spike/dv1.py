@@ -65,6 +65,7 @@ def feats_part(bb,L,C):
     Cp[:,0]-=cx; Cp[:,1]-=cy; Ep=Ep-[cx,cy]
     return Cp,ci,Ep
 ROT=[(a,f) for f in (1,-1) for a in range(4)]
+TRY=4
 def tr(P,a,f):
     x=P[:,0]*f; y=P[:,1]
     for _ in range(a): x,y=-y,x
@@ -92,7 +93,7 @@ def place(Cp,ci,Ep,Cv,Ev,vb,hw,hh,tol=1.5,allc=None):
         votes=V()
         W2,H2=(hw,hh) if a%2==0 else (hh,hw); tried=0
         for (vx,vy),c in votes.most_common(40):
-            if c<3 or tried>=4: break
+            if c<3 or tried>=TRY: break
             dx,dy=2*vx,2*vy
             if dx-W2<vb[0]-150 or dx+W2>vb[2]+150 or dy-H2<vb[1]-150 or dy+H2>vb[3]+150: continue
             tried+=1
