@@ -1,6 +1,6 @@
 # review report for one drawing (cwd = work folder): python3 report1.py <id> <outdir>
 import sys,pickle,csv,os,collections,textwrap; sys.path.insert(0,'/tmp/full')
-import numpy as np,kfont,id1,id3,gm,dmbox,nnqty,asmbox; import matplotlib.pyplot as plt
+import numpy as np,kfont,id1,id3,gm,dmbox,nnqty,asmbox,asmrel; import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
 from matplotlib.backends.backend_pdf import PdfPages
 from scipy.spatial import cKDTree
@@ -35,10 +35,11 @@ for o in Q:
     if o['v'] in('강','약'): ks=[k for k,_ in id3.RAW[n][o['s']]]; items.append(dict(pr=1,kind='수량',ks=ks,g=IT[ks[0]][3],q=None,ot=[],op=[],u=[],v=[],txt=['이 도면 %dEA  /  다른 도면 기준 %dEA'%(o['q'],o['pred'])],cmp='비교: 같은 부품이 있는 다른 도면 %d장'%o['nd'],qv=(o['q'],o['pred'])))
 for i,pn,q in dmbox.check(D[n],n):
     for k in [k for k in range(len(IT)) if IT[k][0]==n and IT[k][1]==i]: items.append(dict(pr=0,kind='수량',ks=[k],g=IT[k][3],q=None,ot=[],op=[],u=[],v=[],txt=['이 도면 %dEA  /  조립도에 DM BOX는 1개'%q,'같은 상자에 들어가는 부품들의 수량도 함께 확인'],cmp='비교: 이 도면의 조립도',qv=(q,1)))
-for p,z,mv,ax_ in asmbox.check(n,D[n]['parts']):     # holes against the plate drawn in the assembly; plates passed as floor/roof are included, doors are not
+REL=asmrel.check(n,D[n]['parts'])
+for p,z,mv,ax_ in asmbox.check(n,D[n]['parts'])+REL:     # holes against the plate drawn in the assembly; plates passed as floor/roof are included, doors are not
     for k in [k for k in range(len(IT)) if IT[k][0]==n and D[n]['parts'][IT[k][1]] is p and TYPE[k]!='door']:
         g=IT[k][3]; gc=[c for c in g['C'] if z[1]-1<=c[0]<=z[3]+1 and z[2]-1<=c[1]<=z[4]+1]
-        items.append(dict(pr=0,kind='타공 위치',ks=[k],g=g,q=None,ot=gc,op=[],u=[],v=[],txt=['타공 묶음(%d개)의 위치가 조립도와 %s 방향으로 약 %d 다름'%(len(gc),'가로' if ax_==0 else '세로',round(abs(mv)))],cmp='비교: 이 도면의 조립도에 그려진 판 테두리'))
+        items.append(dict(pr=0,kind='타공 위치',ks=[k],g=g,q=None,ot=gc,op=[],u=[],v=[],txt=['타공 묶음(%d개)의 위치가 조립도와 %s 방향으로 약 %d 다름'%(len(gc),'가로' if ax_==0 else '세로',round(abs(mv)))],cmp='비교: 이 도면의 조립도에 그려진 판 테두리' if not any(p is x[0] and z is x[1] for x in REL) else '비교: 조립도에 그려진 이 부품의 다른 타공'))
 NG=nnqty.groups(n); done={k for m in items if m['kind']=='수량' for k in m['ks']}
 for c in (NG if len(NG)<=2 else []):    # many runs = a drawing for several sets
     ks=[k for i,_,_ in c for k in range(len(IT)) if IT[k][0]==n and IT[k][1]==i]

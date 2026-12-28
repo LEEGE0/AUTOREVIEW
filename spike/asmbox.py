@@ -81,7 +81,7 @@ def check(n,parts):
     import boxeval; r=[]
     for p,g,z,how,q in run(n,parts):
         if how!='holes' or z[0]<8: continue
-        b=p['bb']; a=boxeval.verdict(q,gap=7,maxpl=4,size=(b[2]-b[0],b[3]-b[1]))
+        b=p['bb']; a=boxeval.verdict(q,gap=7,maxpl=4,size=(b[2]-b[0],b[3]-b[1]),z=z)
         if a and a[0]=='moved': r.append((p,z,a[1],a[2]))
     return r
 def job(a):

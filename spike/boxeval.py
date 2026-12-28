@@ -7,7 +7,10 @@ def pairs(lo,hi,gap):
 def flat(e):
     "both raw ends of the flat pattern drawn at one common move, for a part that is bent = an unfolded copy, not the assembly"
     return any(n>2 and len(a) and len(b) and (abs(a[:,None]-b[None])<=.6).any() for _,_,a,b,n in e)
-def verdict(q,d=(0,0),gap=7,ok=6,maxpl=99,size=None):
+def sym(e,d,tol=3):
+    a,b=e[2]+d,e[3]+d; a=a[(a>5)&(a<60)]; b=b[(b<-5)&(b>-60)]
+    return len(a)>0 and len(b)>0 and (abs(a[:,None]+b[None])<=tol).any()
+def verdict(q,d=(0,0),gap=7,ok=6,maxpl=99,size=None,z=None):
     "(state, move, axis, place) ; d = extra move of the group in the parts list"
     best=None; seen=False
     if len(q)>maxpl: return None
@@ -21,7 +24,9 @@ def verdict(q,d=(0,0),gap=7,ok=6,maxpl=99,size=None):
         j=int(np.argmax(np.abs(m))); 
         if len(m)==2 and min(abs(a) for a in m)>ok: continue        # wrong place rather than a wrong hole
         k=k_[j]
-        if size is not None and size[k]<150: continue                # a narrow strip folded lengthwise: the drawn width is not the listed one
+        if size is not None and size[k]<210: continue                # a narrow strip folded lengthwise: the drawn width is not the listed one
+        if size is not None and z is not None and (z[3+k]<60 or z[1+k]>size[k]-60): continue     # on a folded flange: another plane
+        if sym(e[k],d[k]): return ('ok',0,None,(x,y))                # both ends folded by the same amount
         if any(len(e[k][r]) and (abs(e[k][r]+d[k])<=.6).any() for r in(2,3)): continue   # one raw end already on its line: a similar flat part
         if 8<=abs(m[j])<=50 and (best is None or abs(m[j])<abs(best[1])): best=('moved',float(m[j]),k_[j],(x,y),len(m))
     return best or (('none',0,None,None) if seen else None)
