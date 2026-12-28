@@ -66,10 +66,10 @@ def one(ax,i,it):
     ax.set_xlim(-.13*g['w'],1.02*g['w']); ax.set_ylim(-.02*g['h']-10,up+g['h']+10); ax.set_aspect('equal')
     ax.set_title('%d  [%s] %s'%(i,it['kind'],pid(it['ks'][0])),color='#ffd166',fontsize=15,loc='left'); ax.text(0,-.03,'\n'.join(it['txt']+[it['cmp']]),transform=ax.transAxes,color='#ff8a8a',fontsize=12,va='top')
 def page(sub,title,cols=2):
-    rows=-(-len(sub)//cols); f,axs=plt.subplots(rows,cols,figsize=(20,4.9*rows+(1 if rows>1 else 3.2)),facecolor=BG); axs=np.atleast_1d(axs).ravel()
+    rows=-(-len(sub)//cols); f,axs=plt.subplots(rows,cols,figsize=(20,4.9*rows+(2.4 if rows>1 else 3.2)),facecolor=BG); axs=np.atleast_1d(axs).ravel()
     for ax in axs: ax.axis('off')
     for ax,(i,it) in zip(axs,sub): one(ax,i,it)
-    f.suptitle(title,color='w',fontsize=17); f.text(.01,.006,'빨간색: 서로 다른 곳   흰색: 이 도면의 부품   회색: 다른 도면의 가장 비슷한 같은 부품',color='#c9d1d9',fontsize=11); f.subplots_adjust(left=.03,right=.98,top=1-1.0/(4.9*rows+(1 if rows>1 else 3.2)),bottom=(.9 if rows>1 else 2.6)/(4.9*rows+(1 if rows>1 else 3.2)),hspace=.5,wspace=.08); return f
+    f.suptitle(title,color='w',fontsize=17); f.text(.01,.006,'빨간색: 서로 다른 곳   흰색: 이 도면의 부품   회색: 다른 도면의 가장 비슷한 같은 부품',color='#c9d1d9',fontsize=11); f.subplots_adjust(left=.03,right=.98,top=1-1.0/(4.9*rows+(2.4 if rows>1 else 3.2)),bottom=(2.3 if rows>1 else 2.6)/(4.9*rows+(2.4 if rows>1 else 3.2)),hspace=.5,wspace=.08); return f
 E=list(enumerate(items,1)); A=[e for e in E if e[1]['pr']<=1]; B=[e for e in E if e[1]['pr']>1]
 pages.append(page(A,'먼저 볼 곳  (%s)'%name))
 for a in range(0,len(B),6): pages.append(page(B[a:a+6],'다른 도면과 다른 곳: 이 공정에 맞춘 변경이면 정상  (%s)'%name))
