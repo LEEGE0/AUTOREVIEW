@@ -1,6 +1,6 @@
 # review report for one drawing (cwd = work folder): python3 report1.py <id> <outdir>
 import sys,pickle,csv,os,collections,textwrap; sys.path.insert(0,'/tmp/full')
-import numpy as np,kfont,id1,id3,gm,dmbox; import matplotlib.pyplot as plt
+import numpy as np,kfont,id1,id3,gm,dmbox,nnqty; import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
 from matplotlib.backends.backend_pdf import PdfPages
 from scipy.spatial import cKDTree
@@ -35,6 +35,10 @@ for o in Q:
     if o['v'] in('강','약'): ks=[k for k,_ in id3.RAW[n][o['s']]]; items.append(dict(pr=1,kind='수량',ks=ks,g=IT[ks[0]][3],q=None,ot=[],op=[],u=[],v=[],txt=['이 도면 %dEA  /  다른 도면 기준 %dEA'%(o['q'],o['pred'])],cmp='비교: 같은 부품이 있는 다른 도면 %d장'%o['nd'],qv=(o['q'],o['pred'])))
 for i,pn,q in dmbox.check(D[n],n):
     for k in [k for k in range(len(IT)) if IT[k][0]==n and IT[k][1]==i]: items.append(dict(pr=0,kind='수량',ks=[k],g=IT[k][3],q=None,ot=[],op=[],u=[],v=[],txt=['이 도면 %dEA  /  조립도에 DM BOX는 1개'%q,'같은 상자에 들어가는 부품들의 수량도 함께 확인'],cmp='비교: 이 도면의 조립도',qv=(q,1)))
+NG=nnqty.groups(n); done={k for m in items if m['kind']=='수량' for k in m['ks']}
+for c in (NG if len(NG)<=2 else []):    # many runs = a drawing for several sets
+    ks=[k for i,_,_ in c for k in range(len(IT)) if IT[k][0]==n and IT[k][1]==i]
+    if ks: items.append(dict(pr=1,kind='수량',ks=ks,g=IT[ks[0]][3],q=None,ot=[],op=[],u=[],v=[],txt=['나란히 있는 부품 %d개의 수량이 비슷한 부품들과 다름'%len(c)]+['%gT %gx%g: 이 도면 %dEA / 비슷한 부품 기준 %dEA'%(IT[k][2],round(IT[k][3]['w'],1),round(IT[k][3]['h'],1),q,b) for k,(_,q,b) in zip(ks,c)],cmp='비교: 다른 도면의 비슷한 부품 (신경망)',qv=(c[0][1],c[0][2])))
 items.sort(key=lambda m:(m['pr'],-IT[m['ks'][0]][3]['w']))
 bbs={k:D[n]['parts'][IT[k][1]]['bb'] for k in range(len(IT)) if IT[k][0]==n and max(IT[k][3]['w'],IT[k][3]['h'])<=3500 and not (PN[k] or '').startswith('RAL')}
 P=pickle.load(open('/tmp/full/prim/%s.pkl'%n,'rb')); L=np.array([p[1:5] for p in P if p[0]=='L']); C=np.array([p[1:4] for p in P if p[0]=='C'])
