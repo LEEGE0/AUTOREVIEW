@@ -1,7 +1,7 @@
 # v27 (shape identity, 품번 only shown as a hint): marked review sheet per drawing. Left: where the marked parts are; right: each marked part with the differing holes circled, or its EA against the other drawings.
 import pickle,collections,csv,sys,os,textwrap,re,numpy as np,matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
-import dv7,id1,id3
+import kfont,id1,id3
 from id1 import D,docs,IT,SC,PN,KEY,TYPE
 BG='#0d1117'; RED='#ff4d4d'; nm=lambda n:D[n]['meta']['name']
 RAWPN={}

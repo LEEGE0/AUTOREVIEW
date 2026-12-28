@@ -26,6 +26,9 @@ for s,pn in zip(SC,PN):
 def verdict(n,s,q,pred,share,m):
     if pred is None or share<.9: return None
     if q==pred: return '정상'
+    grp=collections.Counter()      # different 품번 or different hole patterns can share one size: another variant next to the usual one is not a quantity error
+    for k,v in RAW[n][s]: grp[(npn(PN[k]),len(IT[k][3]['C']))]+=v or 0
+    if len(grp)>1 and any(v==pred for v in grp.values()): return '정상'
     if q<pred and any(t==s[0] and (not pn or not UP[s] or pn in UP[s]) for t,_,pn in LOOSE[n]): return None    # label exists but its outline was not linked
     return '강' if share>=.95 and m>=20 else '약'
 def quantity():
