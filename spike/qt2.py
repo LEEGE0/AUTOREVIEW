@@ -36,12 +36,12 @@ if __name__=='__main__':
     OUT,_=pickle.load(open('res/qt1.pkl','rb')); c=collections.Counter()
     for o in OUT: o['v']=verdict(o); c[o['v']]+=1
     F=[o for o in OUT if o['v'] in('강','약')]; print(c,'drawings',len({o['doc'] for o in F}),'강 drawings',len({o['doc'] for o in F if o['v']=='강'}))
-    allit=sum(1 for n in docs for k,v in qt1.RAW[n].items() if not any(qt1.isdoor(n,i,D[n]['parts'][i]) or (k[0]=='U' and qt1.plate(D[n]['parts'][i])) for i,q in v))
+    allit=sum(1 for n in docs for k,v in qt1.RAW[n].items() if not any(qt1.passed(n,i,D[n]['parts'][i]) for i,q in v))
     print('all items to check',allit,'judged share %.1f%%'%(100*(c['정상']+c['강']+c['약'])/allit))
     ty=collections.defaultdict(lambda:[0,0]); 
     for n in docs:
         for k,v in qt1.RAW[n].items():
-            if not any(qt1.isdoor(n,i,D[n]['parts'][i]) or (k[0]=='U' and qt1.plate(D[n]['parts'][i])) for i,q in v): ty[D[n]['meta']['typ']][1]+=1
+            if not any(qt1.passed(n,i,D[n]['parts'][i]) for i,q in v): ty[D[n]['meta']['typ']][1]+=1
     for o in OUT: ty[D[o['doc']]['meta']['typ']][0]+=o['v'] is not None
     print({t:'%.0f%%'%(100*a/b) for t,(a,b) in ty.items()})
     pickle.dump(OUT,open('res/qt2.pkl','wb'))

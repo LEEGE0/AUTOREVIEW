@@ -3,7 +3,7 @@ import pickle,collections,numpy as np,qt1,qt2
 O=pickle.load(open('res/qt2.pkl','rb')); by={(o['doc'],o['k']):o for o in O}; rs=np.random.RandomState(0); T=[]
 for n in qt1.docs:
     for k,v in qt1.RAW[n].items():
-        if not any(qt1.isdoor(n,i,qt1.D[n]['parts'][i]) or (k[0]=='U' and qt1.plate(qt1.D[n]['parts'][i])) for i,q in v) and v[0][1]: T.append((n,k))
+        if not any(qt1.passed(n,i,qt1.D[n]['parts'][i]) for i,q in v) and v[0][1]: T.append((n,k))
 T=[T[i] for i in rs.choice(len(T),5000,replace=False)]
 for name,f in (('+1',lambda q:q+1),('x2',lambda q:2*q)):
     r=collections.Counter(); ty=collections.defaultdict(list)

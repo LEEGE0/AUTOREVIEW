@@ -10,6 +10,17 @@ def qty(p):
     m=cl.QT.search(p.get('txt') or ''); return int(m.group(1) or m.group(2)) if m else None
 def plate(p): s,l=sorted((p['L'],p['W'])); return s>=290 and l/s<=4
 def isdoor(n,i,p): return (n,i) in DOOR or (p.get('pn') or '').startswith(DFAM)
+FLOOR=('KI-08A','KI-08B')   # user 2026-12-28 (확인 17): the only 품번 families of the 12 shown that are 바닥판/천장판
+_NS=collections.defaultdict(set)
+for d in D.values():
+    for p in d['parts']:
+        if p.get('pn') and p.get('L') and not p['pn'].startswith(FLOOR+DFAM): _NS[(p['t'],round(p['L']),round(p['W']))].add(p['pn'])
+def floor(p):
+    """바닥판/천장판: named family, or wide unnamed plate that is not the same size as a named other part"""
+    if p.get('pn'): return p['pn'].startswith(FLOOR)
+    if not p.get('L') or not plate(p): return False
+    return not any((p['t'],round(p['L'])+a,round(p['W'])+b) in _NS for a in (-1,0,1) for b in (-1,0,1))
+def passed(n,i,p): return isdoor(n,i,p) or floor(p)
 def items():
     raw=collections.defaultdict(lambda:collections.defaultdict(list)); loose=collections.defaultdict(list)
     for n in docs:
@@ -27,7 +38,7 @@ for a,n in enumerate(docs):
         if k in ix:
             if any(q is None for i,q in v): BADQ[a,ix[k]]=True
             Q[a,ix[k]]=sum(q or 0 for i,q in v)
-            if any(isdoor(n,i,D[n]['parts'][i]) or (k[0]=='U' and plate(D[n]['parts'][i])) for i,q in v): SKIP.add(k)
+            if any(passed(n,i,D[n]['parts'][i]) for i,q in v): SKIP.add(k)
     Q[a,-2]=1; Q[a,-1]=D[n]['meta']['faces'] or 0
 Q[BADQ]=0
 if __name__=='__main__':
